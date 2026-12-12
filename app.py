@@ -429,7 +429,10 @@ with side:
                     try:
                         answer = ask_llm(st.session_state.chat)
                     except Exception as e:  # noqa: BLE001
-                        answer = f"Tidak bisa menghubungi LLM: {e}"
+                        answer = (f"Tidak bisa menghubungi LLM ({type(e).__name__}).\n\n"
+                              f"Detail: {getattr(e, 'body', None) or getattr(e, 'message', e)}\n\n"
+                              f"Model: {get_secret('LLM_MODEL', 'llama-3.3-70b-versatile')} | "
+                              f"Base URL: {get_secret('LLM_BASE_URL', 'https://api.groq.com/openai/v1')}")
                     st.markdown(answer)
             st.session_state.chat.append({"role": "assistant", "content": answer})
         with st.expander("Data yang dikirim ke chatbot"):
